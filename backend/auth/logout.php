@@ -106,7 +106,7 @@ try {
     $_SESSION['selected_plan_id'] = $plan['plan_id'];
 
     // Registration successful
-    header('Location: ../../login.html?registered=1');
+    header('Location: ../../login.php?registered=1');
     exit;
 
 } catch (PDOException $e) {

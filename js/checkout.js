@@ -43,7 +43,7 @@
   }
 
   function redirectToLogin(product, amount) {
-    var url = new URL('login.html', window.location.href);
+    var url = new URL('login.php', window.location.href);
     url.searchParams.set('plan', product || '');
     url.searchParams.set('amount', amount || '');
     window.location.href = url.toString();

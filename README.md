@@ -15,9 +15,9 @@ A mobile-first membership web platform for Forex trading signals and automated F
 ```text
 trading-pro-hub/
 ├── index.html                  # Landing page (frontend)
-├── login.html                  # Login page (frontend)
+├── login.php                  # Login page (frontend)
 ├── register.php              # Registration page (frontend)
-├── dashboard.html              # Member dashboard (frontend)
+├── dashboard.php             # Member dashboard (frontend)
 ├── terms.html                  # Terms / risk / refund policy
 ├── privacy.html                # Privacy policy
 ├── style.css                   # Main frontend styles

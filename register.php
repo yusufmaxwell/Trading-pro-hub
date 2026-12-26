@@ -36,7 +36,7 @@ $csrfToken = generateCsrfToken();
             <a href="index.html#faq">FAQ</a>
           </div>
           <div class="nav-actions">
-            <a class="btn btn-ghost" href="login.html">Log in</a>
+            <a class="btn btn-ghost" href="login.php">Log in</a>
             <a class="btn btn-primary" href="register.html">Get Started</a>
           </div>
         </nav>
@@ -129,7 +129,7 @@ $csrfToken = generateCsrfToken();
         </a>
 
         <p class="auth-footer">
-          Already have an account? <a href="login.html">Log in</a>
+          Already have an account? <a href="login.php">Log in</a>
         </p>
         <p class="fine-print">
           By creating an account, you agree to our <a href="terms.html">Terms &amp; Risk Disclaimer</a> and <a href="privacy.html">Privacy Policy</a>. You acknowledge that Forex trading carries high risk.

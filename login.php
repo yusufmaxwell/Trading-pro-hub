@@ -37,7 +37,7 @@ $csrfToken = generateCsrfToken();
             <a href="index.html#faq">FAQ</a>
           </div>
           <div class="nav-actions">
-            <a class="btn btn-ghost" href="login.html">Log in</a>
+            <a class="btn btn-ghost" href="login.php">Log in</a>
             <a class="btn btn-primary" href="register.html">Get Started</a>
           </div>
         </nav>
