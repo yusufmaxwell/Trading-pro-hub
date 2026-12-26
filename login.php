@@ -1,3 +1,8 @@
+<?php
+require_once __DIR__ . '/config/csrf.php';
+
+$csrfToken = generateCsrfToken();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -32,12 +37,8 @@
             <a href="index.html#faq">FAQ</a>
           </div>
           <div class="nav-actions">
-<<<<<<< HEAD
-            <a class="btn btn-primary" href="">Create account</a>
-=======
             <a class="btn btn-ghost" href="login.html">Log in</a>
             <a class="btn btn-primary" href="register.html">Get Started</a>
->>>>>>> 24ef19d312de2f635bbe438a22c9fb8e0f8cb5d4
           </div>
         </nav>
       </div>
@@ -55,6 +56,9 @@
 
         <!-- Frontend form: backend teammate connects action to PHP/MySQL auth -->
         <form id="login-form" action="backend/auth/login.php" method="POST" novalidate>
+          <input type="hidden"
+       name="csrf_token"
+       value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
           <div class="form-group">
             <label for="email">Email address</label>
             <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="email-error">

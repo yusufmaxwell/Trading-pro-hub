@@ -580,6 +580,32 @@
             });
         }
 
+    const loginErrors = {
+    csrf: "Your security token expired. Please refresh and try again.",
+    missing_fields: "Please enter your email and password.",
+    invalid_email: "Please enter a valid email address.",
+    invalid_credentials: "Incorrect email or password.",
+    account_inactive: "Your account is currently inactive.",
+    login_failed: "Login failed. Please try again."
+};
+
+const loginError = getParam("error");
+
+if (loginError && loginErrors[loginError]) {
+    showMessage(
+        "login-message",
+        loginErrors[loginError],
+        "error"
+    );
+}
+
+if (getParam("login") === "success") {
+    showMessage(
+        "login-message",
+        "You have successfully logged in.",
+        "success"
+    );
+}
     });
 
 })();

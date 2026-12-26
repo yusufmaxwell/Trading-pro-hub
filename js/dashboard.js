@@ -21,33 +21,59 @@
     el.className = "form-message show " + (type || "info");
   }
 
-  function setLocked(locked) {
+  
+function setLocked(hasSubscription, access = {}) {
     const banner = $("status-banner");
     const icon = $("status-icon");
     const plan = $("status-plan");
     const detail = $("status-detail");
     const renewLabel = $("renew-btn-label");
 
-    if (banner) banner.className = "status-banner " + (locked ? "free" : "pro");
-    if (icon) icon.textContent = locked ? "!" : "✓";
-    if (plan) plan.textContent = locked ? "No active subscription" : "Subscription active";
-    if (detail) detail.textContent = locked
-      ? "Subscribe to unlock VIP signals and bot downloads."
-      : "Your subscription is active.";
-    if (renewLabel) renewLabel.textContent = locked ? "Subscribe Now" : "Manage Plan";
+    if (banner) {
+        banner.className = "status-banner " +
+            (hasSubscription ? "pro" : "free");
+    }
 
-    ["signals", "bots", "community"].forEach((name) => {
-      const lockedEl = $(name + "-locked");
-      const contentEl = $(name + "-content");
-      if (lockedEl) lockedEl.style.display = locked ? "block" : "none";
-      if (contentEl) contentEl.style.display = locked ? "none" : "block";
+    if (icon) icon.textContent = hasSubscription ? "✓" : "!";
+
+    if (plan) {
+        plan.textContent = hasSubscription
+            ? "Subscription active"
+            : "No active subscription";
+    }
+
+    if (detail && !hasSubscription) {
+        detail.textContent =
+            "Subscribe to unlock VIP signals and bot downloads.";
+    }
+
+    if (renewLabel) {
+        renewLabel.textContent = hasSubscription
+            ? "Manage Plan"
+            : "Subscribe Now";
+    }
+
+    ["signals", "bots", "community"].forEach(function(name) {
+        const unlocked = Boolean(access[name]);
+
+        const lockedEl = $(name + "-locked");
+        const contentEl = $(name + "-content");
+
+        if (lockedEl) {
+            lockedEl.style.display = unlocked ? "none" : "block";
+        }
+
+        if (contentEl) {
+            contentEl.style.display = unlocked ? "block" : "none";
+        }
     });
-  }
+}
+
 
   function initPlanSelect() {
     const sel = $("renew-plan");
     if (!sel) return;
-    const plans = cfg.plans || {};
+    const plans = cfg.plans || {};  qBNM,\
     const keys = Object.keys(plans);
     if (keys.length) {
       sel.innerHTML = keys.map((k) => {
@@ -73,7 +99,7 @@
       ta.select();
       try { document.execCommand("copy"); resolve(); }
       catch (err) { reject(err); }
-      ta.remove();
+    ta.remove();
     });
   }
 
@@ -118,6 +144,97 @@
 
   window.ProTradeDashboard = { copyLevel: copyLevel };
 
+function displaySignals(signals) {
+    const tbody = $("signals-body");
+    const template = $("signal-row-template");
+
+    if (!tbody || !template) return;
+
+    tbody.innerHTML = "";
+
+    if (!signals || signals.length === 0) {
+        tbody.innerHTML =
+            '<tr><td colspan="7" class="empty-state">' +
+            'No trading signals available.' +
+            '</td></tr>';
+
+        return;
+    }
+
+    signals.forEach(function(signal) {
+        const row = template.content.cloneNode(true);
+
+        const values = {
+            pair: signal.trading_pair,
+            direction: signal.direction,
+            entry: signal.entry_price,
+            sl: signal.stop_loss,
+            tp1: signal.take_profit,
+            status: signal.status,
+            time: signal.created_at
+        };
+
+        Object.keys(values).forEach(function(key) {
+            const element = row.querySelector(
+                '[data-signal="' + key + '"]'
+            );
+
+            if (element) {
+                element.textContent = values[key] ?? "";
+            }
+        });
+
+        tbody.appendChild(row);
+    });
+}
+
+function displayBots(bots) {
+    const container = $("bots-list");
+
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    if (!bots || bots.length === 0) {
+        container.innerHTML =
+            '<div class="empty-state">No Forex bots available.</div>';
+
+        return;
+    }
+
+    bots.forEach(function(bot) {
+        const card = document.createElement("div");
+
+        card.className = "bot-item";
+
+        const name = document.createElement("h3");
+        name.textContent = bot.bot_name;
+
+        const description = document.createElement("p");
+        description.textContent = bot.description;
+
+        const platform = document.createElement("p");
+        platform.textContent = "Platform: " + bot.platform;
+
+        const version = document.createElement("p");
+        version.textContent = "Version: " + bot.version;
+
+        const download = document.createElement("button");
+        download.type = "button";
+        download.className = "btn btn-outline btn-sm";
+        download.textContent = "Secure download coming next";
+        download.disabled = true;
+
+        card.appendChild(name);
+        card.appendChild(description);
+        card.appendChild(platform);
+        card.appendChild(version);
+        card.appendChild(download);
+
+        container.appendChild(card);
+    });
+}
+
   document.addEventListener("DOMContentLoaded", function () {
     const page = document.body.getAttribute("data-page");
     if (page !== "dashboard") return;
@@ -125,14 +242,73 @@
     initPlanSelect();
 
     // Default UI state (backend should replace with real session/subscription state).
-    setLocked(true);
+    // Load real dashboard information from PHP
+async function loadDashboardData() {
+    try {
+        const response = await fetch("backend/dashboard/data.php", {
+            method: "GET",
+            credentials: "same-origin",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
 
-    const renewBtn = $("renew-btn");
-    if (renewBtn) {
-      renewBtn.addEventListener("click", function () {
-        showDashMessage("Subscription checkout will be connected by the backend.", "info");
-      });
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            if (response.status === 401) {
+                window.location.href = "login.php";
+                return;
+            }
+
+            throw new Error(data.message || "Unable to load dashboard.");
+        }
+
+        // Subscription information
+        const subscription = data.subscription;
+
+        setLocked(boolean(!subscription),data,access);
+
+        if (subscription) {
+            $("status-plan").textContent = subscription.plan_name;
+
+            $("status-detail").textContent =
+                "Your subscription expires on " + subscription.end_date;
+        }
+
+        // Load signals
+        if (data.access.signals) {
+            displaySignals(data.signals);
+        }
+
+        // Load Forex bots
+        if (data.access.bots) {
+            displayBots(data.bots);
+        }
+
+    } catch (error) {
+        console.error("Dashboard error:", error);
+
+        showDashMessage(
+            "Unable to load dashboard information. Please refresh.",
+            "error"
+        );
     }
+}
+
+// Initial dashboard load
+loadDashboardData();
+
+const renewBtn = $("renew-btn");
+
+if (renewBtn) {
+    renewBtn.addEventListener("click", function () {
+        showDashMessage(
+            "Subscription checkout will be connected in the payment phase.",
+            "info"
+        );
+    });
+}
 
     const refreshBtn = $("refresh-dashboard-btn");
     if (refreshBtn) {
