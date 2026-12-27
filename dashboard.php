@@ -63,10 +63,10 @@ try {
         </button>
         <nav class="nav-menu" id="main-nav" aria-label="Primary navigation">
           <div class="nav-links">
-            <a href="index.html" data-nav="index.html">Home</a>
-            <a href="dashboard.html" data-nav="dashboard.html" class="active">Dashboard</a>
-            <a href="mentorship.html" data-nav="mentorship.html">Mentorship</a>
-            <a href="terms.html" data-nav="terms.html">Terms</a>
+            <a href="index.php" data-nav="index.php">Home</a>
+            <a href="dashboard.php" data-nav="dashboard.php" class="active">Dashboard</a>
+            <a href="mentorship.php" data-nav="mentorship.php">Mentorship</a>
+            <a href="terms.php" data-nav="terms.php">Terms</a>
           </div>
           <div class="nav-actions">
            <span class="text-muted" style="font-size:0.85rem;" id="user-email">

@@ -72,4 +72,4 @@ try {
     authRedirect('/Trading-pro-hub/register.php', ['error' => 'server']);
 }
 
-authRedirect('/Trading-pro-hub/dashboard.html');
+authRedirect('/Trading-pro-hub/dashboard.php');

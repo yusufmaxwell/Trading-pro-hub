@@ -76,7 +76,8 @@ $csrfToken = generateCsrfToken();
             <p class="field-error" id="password-error" aria-live="polite"></p>
           </div>
           <div class="form-row">
-            <label class="remember-me"><input type="checkbox" id="remember-me" name="remember_me" value="1"> <span>Remember me</span></label>
+            <label class="remember-me">
+              <input type="checkbox" id="remember-me" name="remember_me" value="1"> <span>Remember me</span></label>
             <a href="#" id="forgot-password-link">Forgot password?</a>
           </div>
           <button type="submit" class="btn btn-primary btn-block" id="login-btn">Log in</button>

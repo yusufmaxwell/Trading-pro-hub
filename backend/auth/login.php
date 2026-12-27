@@ -54,7 +54,7 @@ try {
     establishUserSession($user);
 
     // Successful login
-    authRedirect('index.html', ['login' => 'success']);
+    authRedirect('dashboard.php', ['login' => 'success']);
 
 } catch (PDOException $e) {
 

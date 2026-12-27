@@ -220,10 +220,58 @@ function displayBots(bots) {
         version.textContent = "Version: " + bot.version;
 
         const download = document.createElement("button");
-        download.type = "button";
-        download.className = "btn btn-outline btn-sm";
-        download.textContent = "Secure download coming next";
-        download.disabled = true;
+download.type = "button";
+download.className = "btn btn-outline btn-sm";
+download.textContent = "Download Bot";
+
+download.addEventListener("click", async function () {
+    download.disabled = true;
+    download.textContent = "Preparing download...";
+
+    try {
+        const response = await fetch(
+            "backend/dashboard/download-bot.php?bot_id=" +
+            encodeURIComponent(bot.bot_id),
+            {
+                method: "GET",
+                credentials: "same-origin"
+            }
+        );
+
+        const contentType = response.headers.get("content-type") || "";
+
+        if (!response.ok) {
+            let message = "Unable to download this bot.";
+
+            if (contentType.includes("application/json")) {
+                const result = await response.json();
+                message = result.message || message;
+            }
+
+            throw new Error(message);
+        }
+
+        const fileBlob = await response.blob();
+        const fileUrl = URL.createObjectURL(fileBlob);
+
+        const link = document.createElement("a");
+        link.href = fileUrl;
+        link.download = bot.bot_name || "forex-bot";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(fileUrl);
+
+    } catch (error) {
+        console.error("Bot download error:", error);
+        showDashMessage(error.message, "error");
+
+    } finally {
+        download.disabled = false;
+        download.textContent = "Download Bot";
+    }
+});
 
         card.appendChild(name);
         card.appendChild(description);

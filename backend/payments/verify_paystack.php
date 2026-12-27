@@ -34,13 +34,13 @@ try {
 } catch (Throwable $exception) {
     error_log($exception->getMessage());
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
-        authRedirect('/Trading-pro-hub/dashboard.html', ['payment' => 'failed']);
+        authRedirect('/Trading-pro-hub/dashboard.php', ['payment' => 'failed']);
     }
     authJsonResponse(400, ['success' => false, 'message' => 'Payment verification failed.']);
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
-    authRedirect('/Trading-pro-hub/dashboard.html', [
+    authRedirect('/Trading-pro-hub/dashboard.php', [
         'payment' => 'success',
         'reference' => $reference,
     ]);

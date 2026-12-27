@@ -89,7 +89,7 @@ try {
              LIMIT 50"
         );
 
-        $stmt->execute();
+        $stmt->execute([$userId]);
         $signals = $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
@@ -111,7 +111,7 @@ try {
              ORDER BY created_at DESC"
         );
 
-        $stmt->execute();
+        $stmt->execute([$userId]);
         $bots = $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 

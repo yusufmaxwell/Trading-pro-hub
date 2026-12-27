@@ -63,6 +63,72 @@
         return new URLSearchParams(window.location.search).get(name);
     }
 
+// ==========================================
+// LOAD SUBSCRIPTION PLANS FROM PHP API
+// ==========================================
+
+async function loadSubscriptionPlans(selectElement) {
+    if (!selectElement) return;
+
+    try {
+        const response = await fetch(
+            "backend/subscriptions/plans.php",
+            {
+                method: "GET",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error("Unable to load subscription plans.");
+        }
+
+        const previousValue = selectElement.value;
+
+        selectElement.innerHTML =
+            '<option value="">Select a subscription plan</option>';
+
+        data.plans.forEach(function(plan) {
+            const option = document.createElement("option");
+
+            option.value = plan.plan_code;
+            option.textContent =
+                plan.plan_name +
+                " - KES " +
+                Number(plan.price_ksh).toLocaleString("en-KE") +
+                " / " +
+                plan.duration_days +
+                " days";
+
+            selectElement.appendChild(option);
+        });
+
+        if (
+            previousValue &&
+            data.plans.some(function(plan) {
+                return plan.plan_code === previousValue;
+            })
+        ) {
+            selectElement.value = previousValue;
+        }
+
+    } catch (error) {
+        console.error("Subscription plans error:", error);
+
+        showMessage(
+            "register-message",
+            "Unable to load subscription plans. Please refresh the page.",
+            "error"
+        );
+    }
+}
+
+
     // ==========================================
     // PASSWORD STRENGTH
     // ==========================================
@@ -239,8 +305,8 @@
 
                 const next =
                     action === "register"
-                        ? "register.html"
-                        : "dashboard.html";
+                        ? "register.php"
+                        : "dashboard.php";
 
                 link.href =
                     base + separator +
@@ -358,6 +424,7 @@
         const registerForm = $("register-form");
 
         if (registerForm) {
+            loadSubscriptionPlans(plan);
             const fullName = $("fullName");
             const email = $("email");
             const phone = $("phone");
