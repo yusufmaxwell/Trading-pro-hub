@@ -32,3 +32,7 @@ private_vault/books/*
 node_modules/
 vendor/
 *.log
+# Private payment credentials
+config/paystack.local.php
+# Private Paystack credentials
+config/paystack.local.php

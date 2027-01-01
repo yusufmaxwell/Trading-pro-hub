@@ -216,4 +216,177 @@
       });
     });
   })();
+
+  // ==========================================
+  // LOAD PRICING PLANS FROM MYSQL DATABASE
+  // ==========================================
+
+  (function () {
+    var pricingContainer = document.getElementById('pricing-plans');
+
+    if (!pricingContainer) return;
+
+    var planFeatures = {
+      signals_only: [
+        'Daily Forex trading signals',
+        'Entry, Stop Loss & Take Profit levels',
+        'Live dashboard signal feed',
+        'Email support'
+      ],
+
+      forex_bot: [
+        'MT4/MT5 Forex Expert Advisor access',
+        '.ex4/.ex5 bot + .set preset files',
+        'Protected bot vault downloads',
+        'Bot setup guidance',
+        'Email support'
+      ],
+
+      pro_bundle: [
+        'Everything in Signals Only',
+        'Everything in Forex Bot',
+        'Forex signals and bots in one dashboard',
+        'Community access',
+        'Priority support',
+        'New bot and signal updates'
+      ],
+
+      mentorship: [
+        'Guided Forex trading mentorship',
+        'Live Q&A and strategy sessions',
+        'Private Telegram mentorship channel after payment',
+        'Forex learning support',
+        'Mentorship program support'
+      ]
+    };
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatPrice(value) {
+      return Number(value).toLocaleString('en-KE', {
+        maximumFractionDigits: 2
+      });
+    }
+
+    function createPlanCard(plan) {
+      var code = String(plan.plan_code || '');
+      var name = escapeHtml(plan.plan_name);
+      var description = escapeHtml(
+        plan.description || 'Choose this plan to access Trading Pro Hub services.'
+      );
+
+      var price = formatPrice(plan.price_ksh);
+      var usd = Number(plan.price_usd || 0);
+      var duration = Number(plan.duration_days || 30);
+
+      var features = planFeatures[code] || [
+        'Trading Pro Hub membership',
+        'Access according to your selected plan',
+        'Customer support'
+      ];
+
+      var featured = code === 'pro_bundle';
+
+      var featureHtml = features.map(function (feature) {
+        return '<li>' + escapeHtml(feature) + '</li>';
+      }).join('');
+
+      var buttonText = {
+        signals_only: 'Get Signals',
+        forex_bot: 'Get Forex Bot',
+        pro_bundle: 'Get Pro Bundle',
+        mentorship: 'Enroll Now'
+      };
+
+      var buttonClass = featured
+        ? 'btn btn-primary btn-block'
+        : 'btn btn-outline btn-block';
+
+      var badge = featured
+        ? '<span class="plan-badge">Best Value</span>'
+        : '';
+
+      return `
+        <div class="pricing-card reveal ${featured ? 'featured' : ''}">
+          ${badge}
+          <div class="plan-name">${name}</div>
+
+          <p class="plan-desc">${description}</p>
+
+          <div class="plan-price">
+            <span class="kes">KES ${price}</span>
+            <span class="period">/${duration} days</span>
+
+            ${usd > 0
+              ? `<span class="usd">Approx. $${formatPrice(usd)} USD</span>`
+              : ''}
+          </div>
+
+          <ul class="plan-features">
+            ${featureHtml}
+          </ul>
+
+          <a class="${buttonClass}"
+             href="register.php?plan=${encodeURIComponent(code)}">
+             ${escapeHtml(buttonText[code] || 'Choose Plan')}
+          </a>
+        </div>
+      `;
+    }
+
+    async function loadPricingPlans() {
+      try {
+        var response = await fetch('backend/subscriptions/plans.php', {
+          method: 'GET',
+          credentials: 'same-origin',
+          headers: {
+            'Accept': 'application/json'
+          }
+        });
+
+        var data = await response.json();
+
+        if (!response.ok || !data.success || !Array.isArray(data.plans)) {
+          throw new Error('Unable to retrieve subscription plans.');
+        }
+
+        if (data.plans.length === 0) {
+          pricingContainer.innerHTML =
+            '<div class="card"><p>No subscription plans are currently available.</p></div>';
+          return;
+        }
+
+        pricingContainer.innerHTML = data.plans
+          .map(createPlanCard)
+          .join('');
+
+        // Activate scroll-reveal animations on the newly created cards.
+        var cards = pricingContainer.querySelectorAll('.reveal');
+
+        cards.forEach(function (card) {
+          if (card.getBoundingClientRect().top < window.innerHeight) {
+            card.classList.add('is-visible');
+          }
+        });
+
+      } catch (error) {
+        console.error('Pricing plans error:', error);
+
+        pricingContainer.innerHTML =
+          '<div class="card">' +
+          '<p>Unable to load pricing plans. Please refresh the page.</p>' +
+          '</div>';
+      }
+    }
+
+    loadPricingPlans();
+  })();
+
 })();
